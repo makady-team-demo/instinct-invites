@@ -18,17 +18,31 @@ small{color:var(--mut)}
 <h1>🎟️ تبادل دعوات Instinct</h1>
 <p class="s">اشترك في القناة وخد دعوتك مجاناً. بدون اشتراك مدفوع وبدون دفع.</p>
 <div class="card stats"><div><b>حتى ١٠</b>مقاعد على الرابط</div><div><b>٠ ج</b>مجاني بالكامل</div></div>
-<div class="card"><h2>١) اشترك في القناة الأول</h2>
-<p style="margin:0 0 12px;color:var(--mut)">افتح القناة واشترك، وبعدها زرار الدعوة هيشتغل.</p>
-<button id="yt" onclick="sub()" style="background:#ff3b3b">▶ افتح القناة على يوتيوب</button></div>
-<div class="card"><h2>٢) خد دعوتك</h2>
-<button id="tk" onclick="take()" disabled style="opacity:.4;cursor:not-allowed">هات دعوة</button><div id="r"></div>
-<small id="hint">الزرار مقفول لحد ما تفتح القناة.</small></div>
-<div class="card"><h2>إزاي بتشتغل</h2><ol><li>افتح القناة واشترك، وبعدها اضغط "هات دعوة".</li><li>سجّل في Instinct وهتلاقي دعوات عندك.</li><li>الرابط بيقبل لحد ١٠ أشخاص، فلو اتملى جرّب بعدين.</li></ol></div>
+<div class="card"><h2>١) اشترك في القناة</h2>
+<p style="margin:0 0 12px;color:var(--mut)">اشترك في قناة إنستنكت بالعربي على يوتيوب بنفس حساب جوجل اللي هتسجل بيه.</p>
+<a href="https://www.youtube.com/@instinct-shorouh" target="_blank" rel="noopener" style="display:block;text-align:center;text-decoration:none;background:#ff3b3b;color:#fff;border-radius:10px;padding:12px 20px;font-size:16px">▶ افتح القناة على يوتيوب</a></div>
+<div class="card"><h2>٢) تأكد من اشتراكك وخد دعوتك</h2>
+<button id="tk" onclick="go()">سجّل بجوجل وتأكد من الاشتراك</button><div id="r"></div>
+<small id="hint">الموقع بيقرا بس هل أنت مشترك في القناة دي، ومبيحفظش أي بيانات. جوجل ممكن تعرض تحذير "التطبيق لم يتم التحقق منه": اضغط "متقدم" ثم "المتابعة".</small></div>
+<div class="card"><h2>إزاي بتشتغل</h2><ol><li>اشترك في القناة.</li><li>اضغط الزرار وسجّل بجوجل، والموقع بيتأكد من اشتراكك.</li><li>لو مشترك هتظهرلك الدعوة. الرابط بيقبل لحد ١٠ أشخاص، فلو اتملى جرّب بعدين.</li></ol>
+<p style="margin:8px 0 0"><a href="privacy.html" style="color:var(--mut)">سياسة الخصوصية</a></p></div>
 </div>
+<script src="https://accounts.google.com/gsi/client" async defer></script>
 <script>
-const CHANNEL="https://www.youtube.com/@instinct-shorouh";
-function sub(){window.open(CHANNEL,"_blank","noopener");const t=document.getElementById("tk");t.disabled=false;t.style.opacity=1;t.style.cursor="pointer";document.getElementById("hint").textContent="شكراً لدعمك! دلوقتي تقدر تاخد الدعوة."}
-const INVITE="https://app.instinct.com/invite?t=6bomwkve6sxbl4wonlcxiy2gza";
-function take(){const r=document.getElementById('r');r.innerHTML='<a class="res" style="display:block;text-decoration:none" target="_blank" rel="noopener" href="'+INVITE+'">افتح الدعوة ←</a>';window.open(INVITE,"_blank","noopener")}
+const CLIENT_ID="301944808745-n5tjq29qbb0l2b24as9bant3eokdl54p.apps.googleusercontent.com";
+const API="https://script.google.com/macros/s/AKfycbyYTms259vMJ3CNOSjfakek4f9hcDQh4tOE_HYbYpxdSl7zg1_YVBRixYagxY3WvrdY/exec";
+function msg(h){document.getElementById("r").innerHTML=h}
+function go(){
+ if(!window.google||!google.accounts){msg('<p style="color:#ffb86b">لسه بيحمّل، جرّب تاني بعد ثانية.</p>');return}
+ const c=google.accounts.oauth2.initTokenClient({client_id:CLIENT_ID,scope:"https://www.googleapis.com/auth/youtube.readonly",callback:async t=>{
+  if(!t||!t.access_token){msg('<p style="color:#ffb86b">التسجيل اتلغى أو متوافقش على الصلاحية.</p>');return}
+  msg('<p>بنتأكد من اشتراكك...</p>');
+  try{const r=await fetch(API+"?token="+encodeURIComponent(t.access_token));const j=await r.json();
+   if(j.ok&&j.subscribed){msg('<a class="res" style="display:block;text-decoration:none;text-align:center" target="_blank" rel="noopener" href="'+j.invite+'">✅ أنت مشترك. افتح الدعوة ←</a>')}
+   else if(j.ok){msg('<p style="color:#ffb86b">مش شايفين اشتراكك في القناة. اشترك من الزرار فوق بنفس الحساب وجرّب تاني.</p>')}
+   else{msg('<p style="color:#ffb86b">حصلت مشكلة في التحقق ('+(j.error||"")+'). جرّب تاني.</p>')}
+  }catch(e){msg('<p style="color:#ffb86b">حصلت مشكلة في الاتصال. جرّب تاني.</p>')}
+ }});
+ c.requestAccessToken();
+}
 </script></body></html>
